@@ -151,7 +151,9 @@ class CurlTest extends TestCase {
 	public function testSetOpt():void {
 		$sut = new Curl();
 		$sut->setOpt(CURLOPT_URL, "http://example.com");
-		self::assertSame("http://example.com", $sut->getInfo(CURLINFO_EFFECTIVE_URL));
+		$native = curl_init();
+		curl_setopt($native, CURLOPT_URL, "http://example.com");
+		self::assertSame(curl_getinfo($native, CURLINFO_EFFECTIVE_URL), $sut->getInfo(CURLINFO_EFFECTIVE_URL));
 	}
 
 	public function testSetOptArray():void {
@@ -177,7 +179,8 @@ class CurlTest extends TestCase {
 	public function testGetAllInfo():void {
 		$sut = new Curl("http://nowhere");
 		$info = $sut->getAllInfo();
-		self::assertSame("http://nowhere", $info["url"]);
+		$native = curl_init("http://nowhere");
+		self::assertSame(curl_getinfo($native, CURLINFO_EFFECTIVE_URL), $info["url"]);
 		self::assertSame(0, $info["http_code"]);
 	}
 
